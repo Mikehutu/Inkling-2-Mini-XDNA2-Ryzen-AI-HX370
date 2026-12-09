@@ -1,4 +1,15 @@
+recipe.conf
+*.local.conf
 .serve.log
+.serve.err.log
 .serve.pid
-models/
 bin/
+kernels/
+models/
+*.xdna
+*.gguf
+*.gguf_file
+*.part
+*.zip
+__pycache__/
+*.pyc

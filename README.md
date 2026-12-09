@@ -1,6 +1,6 @@
-# Inkling-2-Mini on AMD Ryzen AI 9 HX 370 (TriHelix v2.2)
+# Inkling-2-Mini on AMD Ryzen AI 9 HX 370 (TriHelix v1.0.0)
 
-Zero-config OpenAI-compatible inference recipe for [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (`inkling2_loop`, 24 physical layers looped 3× to 48 visits, 128 experts/layer, `H=2304`, `200K` vocab) + [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) running on **TriHelix v2.2**.
+Zero-config OpenAI-compatible inference recipe for [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (`inkling2_loop`, 24 physical layers looped 3× to 48 visits, 128 experts/layer, `H=2304`, `200K` vocab) + [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) running on [**TriHelix v1.0.0**](https://github.com/Mikehutu/trihelix). Requires Windows 11 and Microsoft Visual C++ 2015–2022 Redistributable (x64).
 
 ## Verified Artifacts & Accuracy
 - **Target Checkpoint:** `Inkling-2-Mini-v2.xdna` (**17.80 GB**, `786/786` `4096B`-aligned, `FNV-1a` `0xd95b08fdbc7839f5`)
@@ -19,14 +19,23 @@ Zero-config OpenAI-compatible inference recipe for [`thinkingmachines/Inkling-2-
   - Code (`auto`): **`14.15 tok/s`** (`alpha=2.28`, `avg_w=2.81`)
   - Math (`W=3`): **`14.11 tok/s`** (`alpha=2.19`, `avg_w=3.00`)
 
-## Quick Start
+## Quick Start (2 Commands, Zero Python)
+
+`.\start.ps1` (Windows PowerShell) or `./start.sh` (WSL2) automatically downloads the `trihelix-win-x64.zip` runtime, checks the VC++ Redistributable, downloads `.xdna` weights from `hutubros-lab/Inkling-2-Mini-XDNA2`, and exposes an OpenAI-compatible endpoint at `http://127.0.0.1:8080/v1`:
+
+```powershell
+git clone https://github.com/Mikehutu/Inkling-2-Mini-XDNA2-Ryzen-AI-HX370.git
+cd Inkling-2-Mini-XDNA2-Ryzen-AI-HX370
+.\start.ps1              # or ./start.sh in WSL2
+```
+
+Test the live endpoint:
 ```bash
-chmod +x start.sh stop.sh
-PORT=8080 ./start.sh      # or .\start.ps1 on Windows PowerShell
 curl -s http://127.0.0.1:8080/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{"model":"inkling-2-mini","messages":[{"role":"user","content":"Hello!"}],"max_tokens":64}'
-./stop.sh
+
+.\stop.ps1               # clean stop (or ./stop.sh)
 ```
 
 ### Environment Variables
@@ -34,6 +43,9 @@ curl -s http://127.0.0.1:8080/v1/chat/completions \
 |---|---|---|
 | `PORT` / `HOST` | `8080` / `0.0.0.0` | OpenAI HTTP/SSE bind port and host |
 | `MODEL_DIR` | `./models/inkling-2-mini` | Local directory for `.xdna` files |
+| `HF_REPO` | `hutubros-lab/Inkling-2-Mini-XDNA2` | Hugging Face repo for auto-download |
+| `AUTO_DOWNLOAD` | `1` | Auto-download TriHelix + weights (`0` to disable) |
+| `TRIHELIX_RELEASE_URL` | `v1.0.0` GitHub Release zip | Override release bundle URL |
 | `DFLASH` | `1` | Enable `DFlash2` speculative decoding (`0` to disable) |
 | `TRIHELIX_THREADS` | `8` | Zen 5 thread pool size |
 | `TRIHELIX_DFLASH_MAX_W` | `3` | Max `DFlash2` draft width (`1..7`) |
