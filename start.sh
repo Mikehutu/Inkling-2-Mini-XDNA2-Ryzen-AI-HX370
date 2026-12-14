@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
-# Start the Inkling-2-Mini OpenAI-compatible server (TriHelix v1.0.0).
+# Start the Inkling-2-Mini OpenAI-compatible server (TriHelix v1.0.1).
+# Supports both native Linux x86_64 (`trihelix`) and WSL2 (`trihelix.exe`).
 # Zero-config: env vars override optional recipe.conf; auto-downloads TriHelix
 # and missing .xdna weights from Hugging Face (no Python required).
 # Usage: ./start.sh [--fg] | PORT=8080 DFLASH=1 ./start.sh
 set -euo pipefail
+
+IS_WSL=0
+if grep -qiE 'microsoft|wsl' /proc/version 2>/dev/null && command -v wslpath >/dev/null 2>&1; then
+    IS_WSL=1
+fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONF_FILE="${REPO_ROOT}/recipe.conf"
@@ -49,18 +55,25 @@ PORT="${PORT:-8080}"
 MODEL_DIR="${MODEL_DIR:-${REPO_ROOT}/models/inkling-2-mini}"
 HF_REPO="${HF_REPO:-hutubros-lab/Inkling-2-Mini-XDNA2}"
 AUTO_DOWNLOAD="${AUTO_DOWNLOAD:-1}"
-TRIHELIX_RELEASE_URL="${TRIHELIX_RELEASE_URL:-https://github.com/Mikehutu/trihelix/releases/download/v1.0.0/trihelix-win-x64.zip}"
+if [[ "$IS_WSL" == "1" ]]; then
+    TRIHELIX_RELEASE_URL="${TRIHELIX_RELEASE_URL:-https://github.com/Mikehutu/trihelix/releases/download/v1.0.1/trihelix-win-x64.zip}"
+else
+    TRIHELIX_RELEASE_URL="${TRIHELIX_RELEASE_URL:-https://github.com/Mikehutu/trihelix/releases/download/v1.0.1/trihelix-linux-x64.tar.gz}"
+fi
 DFLASH="${DFLASH:-1}"
 export TRIHELIX_THREADS="${TRIHELIX_THREADS:-8}"
 export WSLENV="TRIHELIX_THREADS:TRIHELIX_DFLASH_MAX_W${WSLENV:+:$WSLENV}"
 NPU_DIR="${TRIHELIX_UNIV_B4_DIR:-${ZIG_XDNA_UNIV_B4_DIR:-cpu}}"
 
-if [[ -d "/mnt/c/Windows/System32" && ! -f "/mnt/c/Windows/System32/vcruntime140_1.dll" ]]; then
+if [[ "$IS_WSL" == "1" && -d "/mnt/c/Windows/System32" && ! -f "/mnt/c/Windows/System32/vcruntime140_1.dll" ]]; then
     echo "[recipe] WARNING: Missing C:\\Windows\\System32\\vcruntime140_1.dll (required by hrx.dll)." >&2
     echo "[recipe] Install with: powershell.exe -Command \"winget install -e --id Microsoft.VCRedist.2015+.x64\"" >&2
 fi
 
-WIN_HOST="$(ip route show default | awk '{print $3; exit}')"
+WIN_HOST=""
+if [[ "$IS_WSL" == "1" ]]; then
+    WIN_HOST="$(ip route show default 2>/dev/null | awk '{print $3; exit}')"
+fi
 for candidate in "127.0.0.1" "$WIN_HOST"; do
     [[ -z "$candidate" ]] && continue
     if HEALTH="$(curl -fsS -m 1 "http://${candidate}:${PORT}/health" 2>/dev/null)" && [[ "$HEALTH" == *'"trihelix"'* || "$HEALTH" == *'"zig-xdna"'* ]]; then
@@ -71,7 +84,9 @@ done
 
 to_win() {
     local p="$1"
-    if [[ "$p" =~ ^[A-Za-z]:\\ || "$p" == "none" || "$p" == "cpu" ]]; then
+    if [[ "$IS_WSL" != "1" || "$p" == "none" || "$p" == "cpu" ]]; then
+        echo "$p"
+    elif [[ "$p" =~ ^[A-Za-z]:\\ ]]; then
         echo "$p"
     else
         wslpath -w "$p"
@@ -79,30 +94,51 @@ to_win() {
 }
 
 if [[ -z "${TRIHELIX_BIN:-}" ]]; then
-    for cand in "${REPO_ROOT}/bin/trihelix.exe" "${TRIHELIX_HOME:-}/bin/trihelix.exe" "$(command -v trihelix.exe 2>/dev/null || true)"; do
-        [[ -n "$cand" && -f "$cand" ]] && { TRIHELIX_BIN="$cand"; break; }
-    done
+    if [[ "$IS_WSL" == "1" ]]; then
+        for cand in "${REPO_ROOT}/bin/trihelix.exe" "${TRIHELIX_HOME:-}/bin/trihelix.exe" "$(command -v trihelix.exe 2>/dev/null || true)"; do
+            [[ -n "$cand" && -f "$cand" ]] && { TRIHELIX_BIN="$cand"; break; }
+        done
+    else
+        for cand in "${REPO_ROOT}/bin/trihelix" "${TRIHELIX_HOME:-}/bin/trihelix" "$(command -v trihelix 2>/dev/null || true)"; do
+            [[ -n "$cand" && -x "$cand" ]] && { TRIHELIX_BIN="$cand"; break; }
+        done
+    fi
 fi
 if [[ -z "${TRIHELIX_BIN:-}" && "$AUTO_DOWNLOAD" == "1" ]]; then
-    echo "[recipe] Downloading TriHelix v1.0.0 runtime from ${TRIHELIX_RELEASE_URL}..."
+    echo "[recipe] Downloading TriHelix v1.0.1 runtime from ${TRIHELIX_RELEASE_URL}..."
     mkdir -p "${REPO_ROOT}/bin" "${REPO_ROOT}/kernels"
-    TMP_ZIP="/tmp/trihelix-bundle-$$.zip"
-    if [[ -n "${GH_TOKEN:-${GITHUB_TOKEN:-}}" ]]; then
-        curl -fL --progress-bar -H "Authorization: Bearer ${GH_TOKEN:-${GITHUB_TOKEN}}" "$TRIHELIX_RELEASE_URL" -o "$TMP_ZIP"
+    if [[ "$IS_WSL" == "1" ]]; then
+        TMP_ZIP="/tmp/trihelix-bundle-$$.zip"
+        if [[ -n "${GH_TOKEN:-${GITHUB_TOKEN:-}}" ]]; then
+            curl -fL --progress-bar -H "Authorization: Bearer ${GH_TOKEN:-${GITHUB_TOKEN}}" "$TRIHELIX_RELEASE_URL" -o "$TMP_ZIP"
+        else
+            curl -fL --progress-bar "$TRIHELIX_RELEASE_URL" -o "$TMP_ZIP"
+        fi
+        if command -v unzip >/dev/null 2>&1; then
+            unzip -qo "$TMP_ZIP" -d "${REPO_ROOT}"
+        else
+            python3 -m zipfile -e "$TMP_ZIP" "${REPO_ROOT}"
+        fi
+        rm -f "$TMP_ZIP"
+        [[ -f "${REPO_ROOT}/bin/trihelix.exe" ]] && TRIHELIX_BIN="${REPO_ROOT}/bin/trihelix.exe"
     else
-        curl -fL --progress-bar "$TRIHELIX_RELEASE_URL" -o "$TMP_ZIP"
+        TMP_TGZ="/tmp/trihelix-bundle-$$.tar.gz"
+        if [[ -n "${GH_TOKEN:-${GITHUB_TOKEN:-}}" ]]; then
+            curl -fL --progress-bar -H "Authorization: Bearer ${GH_TOKEN:-${GITHUB_TOKEN}}" "$TRIHELIX_RELEASE_URL" -o "$TMP_TGZ"
+        else
+            curl -fL --progress-bar "$TRIHELIX_RELEASE_URL" -o "$TMP_TGZ"
+        fi
+        tar -xzf "$TMP_TGZ" -C "${REPO_ROOT}"
+        rm -f "$TMP_TGZ"
+        [[ -x "${REPO_ROOT}/bin/trihelix" ]] && TRIHELIX_BIN="${REPO_ROOT}/bin/trihelix"
     fi
-    if command -v unzip >/dev/null 2>&1; then
-        unzip -qo "$TMP_ZIP" -d "${REPO_ROOT}"
-    else
-        python3 -m zipfile -e "$TMP_ZIP" "${REPO_ROOT}"
-    fi
-    rm -f "$TMP_ZIP"
-    [[ -f "${REPO_ROOT}/bin/trihelix.exe" ]] && TRIHELIX_BIN="${REPO_ROOT}/bin/trihelix.exe"
 fi
 if [[ -z "${TRIHELIX_BIN:-}" ]]; then
-    echo "ERROR: trihelix.exe not found. Set TRIHELIX_BIN or re-run with AUTO_DOWNLOAD=1." >&2
+    echo "ERROR: TriHelix binary not found. Set TRIHELIX_BIN or re-run with AUTO_DOWNLOAD=1." >&2
     exit 1
+fi
+if [[ "$IS_WSL" != "1" && -z "${HRX_LIB:-}" && -f "${REPO_ROOT}/lib/libhrx.so" ]]; then
+    export HRX_LIB="${REPO_ROOT}/lib/libhrx.so"
 fi
 
 hf_fetch() {

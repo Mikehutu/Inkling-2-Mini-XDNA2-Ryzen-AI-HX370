@@ -4,6 +4,8 @@ recipe.conf
 .serve.err.log
 .serve.pid
 bin/
+lib/
+licenses/
 kernels/
 models/
 *.xdna
@@ -11,5 +13,6 @@ models/
 *.gguf_file
 *.part
 *.zip
+*.tar.gz
 __pycache__/
 *.pyc

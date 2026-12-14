@@ -1,6 +1,6 @@
-# Inkling-2-Mini on AMD Ryzen AI 9 HX 370 (TriHelix v1.0.0)
+# Inkling-2-Mini on AMD Ryzen AI 9 HX 370 (TriHelix v1.0.1)
 
-Run [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) + [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) locally on **TriHelix v1.0.0** as an OpenAI-compatible server.
+Run [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) + [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) locally on **TriHelix v1.0.1** (**Windows 11** or **native Linux x86_64**) as an OpenAI-compatible server.
 
 ---
 
@@ -10,9 +10,10 @@ Run [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/
    ```powershell
    git clone https://github.com/Mikehutu/Inkling-2-Mini-XDNA2-Ryzen-AI-HX370.git
    cd Inkling-2-Mini-XDNA2-Ryzen-AI-HX370
-   .\start.ps1              # or ./start.sh in WSL2
+   .\start.ps1              # Windows PowerShell
+   ./start.sh               # Native Linux x86_64 or WSL2
    ```
-   The script checks the VC++ Redistributable, downloads `trihelix-win-x64.zip`, pulls the `.xdna` weights from `hutubros-lab/Inkling-2-Mini-XDNA2`, and opens `http://127.0.0.1:8080/v1`.
+   The script detects your OS, downloads `trihelix-win-x64.zip` (Windows/WSL2) or `trihelix-linux-x64.tar.gz` (native Linux), pulls the `.xdna` weights from `hutubros-lab/Inkling-2-Mini-XDNA2`, and opens `http://127.0.0.1:8080/v1`.
 
 2. Test the live endpoint:
    ```bash
@@ -23,7 +24,8 @@ Run [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/
 
 3. Stop the server cleanly anytime:
    ```powershell
-   .\stop.ps1               # or ./stop.sh in WSL2
+   .\stop.ps1               # Windows PowerShell
+   ./stop.sh                # Native Linux x86_64 or WSL2
    ```
 
 ---
@@ -62,7 +64,8 @@ Run [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/
 
 ## Prerequisites & Environment Variables
 
-Requires **Windows 11** and **Microsoft Visual C++ 2015–2022 Redistributable (x64)**.
+- **Windows 11:** Microsoft Visual C++ 2015–2022 Redistributable (x64) and an AVX-512 VNNI CPU (Zen 4/5).
+- **Native Linux x86_64:** Any x86_64 Linux machine with AVX-512 VNNI (Zen 4/5). Because Inkling-2-Mini runs on Zen 5 AVX-512 by default (`cpu` mode), `/dev/accel/accel0` is not required.
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -70,11 +73,11 @@ Requires **Windows 11** and **Microsoft Visual C++ 2015–2022 Redistributable (
 | `MODEL_DIR` | `./models/inkling-2-mini` | Local directory for `.xdna` files |
 | `HF_REPO` | `hutubros-lab/Inkling-2-Mini-XDNA2` | Hugging Face repo for auto-download |
 | `AUTO_DOWNLOAD` | `1` | Auto-download TriHelix + weights (`0` to disable) |
-| `TRIHELIX_RELEASE_URL` | `v1.0.0` GitHub Release zip | Override release bundle URL |
+| `TRIHELIX_RELEASE_URL` | `v1.0.1` GitHub Release bundle | Override release bundle URL (`.zip` on Windows/WSL2, `.tar.gz` on Linux) |
 | `DFLASH` | `1` | Enable `DFlash2` speculative decoding (`0` to disable) |
 | `TRIHELIX_THREADS` | `8` | Zen 5 thread pool size |
 | `TRIHELIX_DFLASH_MAX_W` | `3` | Max `DFlash2` draft width (`1..7`) |
 
 ## License & Credits
 
-Recipe scripts and docs are MIT. Powered by [**TriHelix v1.0.0**](https://github.com/Mikehutu/trihelix) (MIT). Base model weights: [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (Apache-2.0). Drafter weights: [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) (Apache-2.0).
+Recipe scripts and docs are MIT. Powered by [**TriHelix v1.0.1**](https://github.com/Mikehutu/trihelix) (MIT). Base model weights: [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (Apache-2.0). Drafter weights: [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) (Apache-2.0).
