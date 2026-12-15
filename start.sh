@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the Inkling-2-Mini OpenAI-compatible server (TriHelix v1.0.1).
+# Start the Inkling-2-Mini OpenAI-compatible server (TriHelix v1.0.3).
 # Supports both native Linux x86_64 (`trihelix`) and WSL2 (`trihelix.exe`).
 # Zero-config: env vars override optional recipe.conf; auto-downloads TriHelix
 # and missing .xdna weights from Hugging Face (no Python required).
@@ -56,13 +56,13 @@ MODEL_DIR="${MODEL_DIR:-${REPO_ROOT}/models/inkling-2-mini}"
 HF_REPO="${HF_REPO:-hutubros-lab/Inkling-2-Mini-XDNA2}"
 AUTO_DOWNLOAD="${AUTO_DOWNLOAD:-1}"
 if [[ "$IS_WSL" == "1" ]]; then
-    TRIHELIX_RELEASE_URL="${TRIHELIX_RELEASE_URL:-https://github.com/Mikehutu/trihelix/releases/download/v1.0.1/trihelix-win-x64.zip}"
+    TRIHELIX_RELEASE_URL="${TRIHELIX_RELEASE_URL:-https://github.com/Mikehutu/trihelix/releases/download/v1.0.3/trihelix-win-x64.zip}"
 else
-    TRIHELIX_RELEASE_URL="${TRIHELIX_RELEASE_URL:-https://github.com/Mikehutu/trihelix/releases/download/v1.0.1/trihelix-linux-x64.tar.gz}"
+    TRIHELIX_RELEASE_URL="${TRIHELIX_RELEASE_URL:-https://github.com/Mikehutu/trihelix/releases/download/v1.0.3/trihelix-linux-x64.tar.gz}"
 fi
 DFLASH="${DFLASH:-1}"
 export TRIHELIX_THREADS="${TRIHELIX_THREADS:-8}"
-export WSLENV="TRIHELIX_THREADS:TRIHELIX_DFLASH_MAX_W${WSLENV:+:$WSLENV}"
+export WSLENV="TRIHELIX_KV_QUANT:TRIHELIX_SPIN_ITERS:TRIHELIX_THREADS:TRIHELIX_DFLASH_MAX_W${WSLENV:+:$WSLENV}"
 NPU_DIR="${TRIHELIX_UNIV_B4_DIR:-${ZIG_XDNA_UNIV_B4_DIR:-cpu}}"
 
 if [[ "$IS_WSL" == "1" && -d "/mnt/c/Windows/System32" && ! -f "/mnt/c/Windows/System32/vcruntime140_1.dll" ]]; then
@@ -105,7 +105,7 @@ if [[ -z "${TRIHELIX_BIN:-}" ]]; then
     fi
 fi
 if [[ -z "${TRIHELIX_BIN:-}" && "$AUTO_DOWNLOAD" == "1" ]]; then
-    echo "[recipe] Downloading TriHelix v1.0.1 runtime from ${TRIHELIX_RELEASE_URL}..."
+    echo "[recipe] Downloading TriHelix v1.0.3 runtime from ${TRIHELIX_RELEASE_URL}..."
     mkdir -p "${REPO_ROOT}/bin" "${REPO_ROOT}/kernels"
     if [[ "$IS_WSL" == "1" ]]; then
         TMP_ZIP="/tmp/trihelix-bundle-$$.zip"

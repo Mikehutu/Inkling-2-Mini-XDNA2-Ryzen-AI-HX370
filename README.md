@@ -1,6 +1,6 @@
-# Inkling-2-Mini on AMD Ryzen AI 9 HX 370 (TriHelix v1.0.1)
+# Inkling-2-Mini on AMD Ryzen AI 9 HX 370 (TriHelix v1.0.3)
 
-Run [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) + [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) locally on **TriHelix v1.0.1** (**Windows 11** or **native Linux x86_64**) as an OpenAI-compatible server.
+Run [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) + [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) locally on **TriHelix v1.0.3** (**Windows 11** or **native Linux x86_64**) as an OpenAI-compatible server.
 
 ---
 
@@ -73,11 +73,11 @@ Run [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/
 | `MODEL_DIR` | `./models/inkling-2-mini` | Local directory for `.xdna` files |
 | `HF_REPO` | `hutubros-lab/Inkling-2-Mini-XDNA2` | Hugging Face repo for auto-download |
 | `AUTO_DOWNLOAD` | `1` | Auto-download TriHelix + weights (`0` to disable) |
-| `TRIHELIX_RELEASE_URL` | `v1.0.1` GitHub Release bundle | Override release bundle URL (`.zip` on Windows/WSL2, `.tar.gz` on Linux) |
+| `TRIHELIX_RELEASE_URL` | `v1.0.3` GitHub Release bundle | Override release bundle URL (`.zip` on Windows/WSL2, `.tar.gz` on Linux) |
 | `DFLASH` | `1` | Enable `DFlash2` speculative decoding (`0` to disable) |
 | `TRIHELIX_THREADS` | `8` | Zen 5 thread pool size |
 | `TRIHELIX_DFLASH_MAX_W` | `3` | Max `DFlash2` draft width (`1..7`) |
 
 ## License & Credits
 
-Recipe scripts and docs are MIT. Powered by [**TriHelix v1.0.1**](https://github.com/Mikehutu/trihelix) (MIT). Base model weights: [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (Apache-2.0). Drafter weights: [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) (Apache-2.0).
+Recipe scripts and docs are MIT. Powered by [**TriHelix v1.0.3**](https://github.com/Mikehutu/trihelix) (MIT). Base model weights: [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (Apache-2.0). Drafter weights: [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) (Apache-2.0).
