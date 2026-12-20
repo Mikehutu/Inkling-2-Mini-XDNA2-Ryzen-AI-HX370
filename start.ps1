@@ -1,4 +1,4 @@
-# Start the Inkling-2-Mini OpenAI-compatible server (TriHelix v1.0.3).
+# Start the Inkling-2-Mini OpenAI-compatible server (TriHelix v1.0.5).
 # Zero-config: env vars override optional recipe.conf; auto-downloads TriHelix
 # and missing .xdna weights from Hugging Face (no Python required).
 # Usage: .\start.ps1 [-Foreground]
@@ -42,7 +42,7 @@ $Port = Get-Cfg @("PORT", "TRIHELIX_PORT", "ZIG_XDNA_PORT") "8080"
 $ModelDir = Get-Cfg @("MODEL_DIR") (Join-Path $RepoRoot "models\inkling-2-mini")
 $HfRepo = Get-Cfg @("HF_REPO") "hutubros-lab/Inkling-2-Mini-XDNA2"
 $AutoDownload = Get-Cfg @("AUTO_DOWNLOAD") "1"
-$ReleaseUrl = Get-Cfg @("TRIHELIX_RELEASE_URL") "https://github.com/Mikehutu/trihelix/releases/download/v1.0.3/trihelix-win-x64.zip"
+$ReleaseUrl = Get-Cfg @("TRIHELIX_RELEASE_URL") "https://github.com/Mikehutu/trihelix/releases/download/v1.0.5/trihelix-win-x64.zip"
 $UseDflash = Get-Cfg @("DFLASH") "1"
 $env:TRIHELIX_THREADS = Get-Cfg @("THREADS", "TRIHELIX_THREADS") "8"
 if ($env:TRIHELIX_DFLASH_MAX_W) {
@@ -87,7 +87,7 @@ if (-not $Exe) {
 }
 
 if (-not $Exe -and $AutoDownload -eq "1") {
-    Write-Host "[recipe] Downloading TriHelix v1.0.3 runtime from $ReleaseUrl..."
+    Write-Host "[recipe] Downloading TriHelix v1.0.5 runtime from $ReleaseUrl..."
     $TmpZip = Join-Path $env:TEMP "trihelix-win-x64-$([guid]::NewGuid().ToString('N')).zip"
     try {
         $ghTok = Get-Cfg @("GH_TOKEN", "GITHUB_TOKEN") ""
